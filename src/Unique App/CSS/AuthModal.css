@@ -1,0 +1,81 @@
+/* ===========================
+   Auth Modal - Unique Styling
+   =========================== */
+
+/* Make modal rounded & clean */
+.auth-modal .modal-content {
+  border-radius: 14px;
+  border: none;
+  padding: 10px 5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+/* Title Bar */
+.auth-modal .modal-header {
+  border-bottom: none;
+  background: #007bff;
+  color: #fff;
+  border-radius: 14px 14px 0 0;
+}
+
+.auth-modal .modal-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.auth-modal .btn-close {
+  filter: invert(1); /* white close button */
+}
+
+/* Form Styling */
+.auth-modal .form-label {
+  font-weight: 500;
+  color: #333;
+}
+
+.auth-modal .form-control {
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  padding: 10px 12px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.auth-modal .form-control:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 6px rgba(0, 123, 255, 0.3);
+}
+
+/* Alerts */
+.auth-modal .alert {
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+/* Button */
+.auth-modal .btn {
+  border-radius: 8px !important;
+  padding: 10px 0;
+  font-weight: 500;
+  transition: transform 0.2s ease;
+}
+
+.auth-modal .btn:hover {
+  transform: scale(1.03);
+}
+
+/* Spinner inside button */
+.auth-modal .spinner-border {
+  vertical-align: middle;
+}
+
+/* ===========================
+   Responsive Tweaks
+   =========================== */
+@media (max-width: 576px) {
+  .auth-modal .modal-dialog {
+    margin: 10px;
+  }
+  .auth-modal .modal-title {
+    font-size: 1.1rem;
+  }
+}

@@ -1,0 +1,264 @@
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+const API_BASE = "http://localhost:5000";
+
+const categories = [
+  "Beauty", "Electronics", "Home Appliances", "Men's Wear", "Women's Wear",
+  "Footwear", "Mobiles", "Hardware", "Fruits", "Vegetables", "Books", "Toys",
+  "Sports & Fitness", "Groceries", "Furniture", "Automotive", "Jewelry",
+  "Watches", "Luggage & Bags", "Stationery", "Pet Supplies", "Baby Products"
+];
+
+const AdminPanel = ({ token }) => {
+  const [products, setProducts] = useState([]);
+  const [form, setForm] = useState({
+    name: "", price: "", description: "", image: "", category: ""
+  });
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [editProductId, setEditProductId] = useState(null);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+
+  const fetchProducts = async () => {
+    try {
+      const res = await axios.get(`${API_BASE}/products/get-Products`);
+      setProducts(res.data);
+    } catch (err) {
+      console.error("Failed to fetch products:", err.message || err);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const resetForm = () => {
+    setForm({ name: "", price: "", description: "", image: "", category: "" });
+  };
+
+  const addProduct = async () => {
+    try {
+      await axios.post(`${API_BASE}/products/add-Products`, form, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      resetForm();
+      fetchProducts();
+    } catch (err) {
+      console.error("Failed to add product:", err.message || err);
+    }
+  };
+
+  const openEditModal = (product) => {
+    setEditProductId(product._id);
+    setForm({
+      name: product.name,
+      price: product.price,
+      description: product.description,
+      image: product.image,
+      category: product.category
+    });
+    setEditModalOpen(true);
+  };
+
+  const submitEditProduct = async () => {
+    try {
+      await axios.put(`${API_BASE}/products/upd-Products/${editProductId}`, form, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      setEditModalOpen(false);
+      setEditProductId(null);
+      resetForm();
+      fetchProducts();
+    } catch (err) {
+      console.error("Failed to update product:", err.message || err);
+    }
+  };
+
+  const deleteProduct = async (id) => {
+    try {
+      await axios.delete(`${API_BASE}/products/del-Products/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      fetchProducts();
+    } catch (err) {
+      console.error(`Failed to delete product ${id}:`, err.message || err);
+    }
+  };
+
+  // Filtered products based on selected category
+  const filteredProducts = selectedCategory === "All"
+    ? products
+    : products.filter(p => p.category === selectedCategory);
+
+  return (
+    <div style={{ display: "flex" }}>
+      {/* Sidebar */}
+      <aside style={{ width: "200px", padding: "20px", borderRight: "1px solid #ccc" }}>
+        <h3>Categories</h3>
+        <ul style={{ listStyle: "none", padding: 0 }}>
+          <li
+            style={{ marginBottom: "10px", cursor: "pointer", fontWeight: selectedCategory === "All" ? "bold" : "normal" }}
+            onClick={() => setSelectedCategory("All")}
+          >
+            All Categories
+          </li>
+          {categories.map((cat, index) => (
+            <li
+              key={index}
+              style={{ marginBottom: "10px", cursor: "pointer", fontWeight: selectedCategory === cat ? "bold" : "normal" }}
+              onClick={() => setSelectedCategory(cat)}
+            >
+              {cat}
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      {/* Main Content */}
+      <div className="p-4" style={{ flex: 1 }}>
+        <h2>Admin Panel</h2>
+
+        {/* Add Product Form */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(3, 1fr)",
+            gap: "10px",
+            maxWidth: "600px",
+            marginBottom: "20px"
+          }}
+        >
+          <input
+            name="name"
+            placeholder="Name"
+            value={form.name}
+            onChange={handleChange}
+          />
+          <input
+            name="price"
+            placeholder="Price"
+            type="number"
+            value={form.price}
+            onChange={handleChange}
+          />
+          <input
+            name="description"
+            placeholder="Description"
+            value={form.description}
+            onChange={handleChange}
+          />
+          <input
+            name="image"
+            placeholder="Image URL"
+            value={form.image}
+            onChange={handleChange}
+          />
+          <select name="category" value={form.category} onChange={handleChange}>
+            <option value="">Select Category</option>
+            {categories.map((cat, index) => (
+              <option key={index} value={cat}>
+                {cat}
+              </option>
+            ))}
+          </select>
+          <button style={{ gridColumn: "span 3" }} onClick={addProduct}>
+            Add Product
+          </button>
+        </div>
+
+        {/* Products Grid */}
+        <h3>Products - {selectedCategory}</h3>
+        {filteredProducts.length === 0 ? (
+          <p>No products in this category.</p>
+        ) : (
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "20px"
+            }}
+          >
+            {filteredProducts.map((p) => (
+              <li
+                key={p._id}
+                style={{
+                  border: "1px solid #ccc",
+                  padding: "10px",
+                  borderRadius: "8px",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center"
+                }}
+              >
+                <img
+                  src={p.image}
+                  alt={p.name}
+                  style={{
+                    width: "150px",
+                    height: "150px",
+                    objectFit: "cover",
+                    borderRadius: "5px"
+                  }}
+                />
+                <div style={{ marginTop: "10px", textAlign: "center" }}>
+                  <strong>{p.name}</strong> - ₹{p.price}
+                </div>
+                <div style={{ marginTop: "10px" }}>
+                  <button onClick={() => openEditModal(p)} style={{ marginRight: "10px" }}>
+                    Update
+                  </button>
+                  <button onClick={() => deleteProduct(p._id)}>Delete</button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {/* Edit Modal */}
+        {editModalOpen && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0, left: 0, right: 0, bottom: 0,
+              backgroundColor: "rgba(0,0,0,0.6)",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center"
+            }}
+          >
+            <div style={{ backgroundColor: "#fff", padding: 20, borderRadius: 8, width: "400px" }}>
+              <h3>Edit Product</h3>
+              <input name="name" value={form.name} onChange={handleChange} placeholder="Name" />
+              <input name="price" type="number" value={form.price} onChange={handleChange} placeholder="Price" />
+              <input name="description" value={form.description} onChange={handleChange} placeholder="Description" />
+              <input name="image" value={form.image} onChange={handleChange} placeholder="Image URL" />
+              <select name="category" value={form.category} onChange={handleChange}>
+                <option value="">Select Category</option>
+                {categories.map((cat, index) => (
+                  <option key={index} value={cat}>{cat}</option>
+                ))}
+              </select>
+              
+              <div style={{ marginTop: 10 }}>
+                <button onClick={submitEditProduct} style={{ marginRight: 10 }}>
+                  Save
+                </button>
+                <button onClick={() => setEditModalOpen(false)}>Cancel</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default AdminPanel;
